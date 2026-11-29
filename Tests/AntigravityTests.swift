@@ -2464,7 +2464,15 @@ final class AntigravityUsageCLITests: XCTestCase {
             func bump() -> Int { lock.lock(); defer { lock.unlock() }; count += 1; return count }
         }
         let counter = Counter()
+        // The provider refuses to reuse a cached reading once any window's
+        // reset time has passed, so this test's reset times must stay in the
+        // future no matter when it runs. The shared `sample` uses fixed 2026
+        // dates that have since elapsed.
         let cliText = sample
+            .replacingOccurrences(of: "2026-12-01 10:55 EET", with: "2099-12-01 10:55 UTC")
+            .replacingOccurrences(of: "2026-11-25 15:31 EET", with: "2099-11-25 15:31 UTC")
+            .replacingOccurrences(of: "2026-12-02 11:36 EET", with: "2099-12-02 11:36 UTC")
+            .replacingOccurrences(of: "2026-11-25 16:36 EET", with: "2099-11-25 16:36 UTC")
         let cli = AntigravityUsageCLI(binary: URL(fileURLWithPath: "/usr/local/bin/agy")) {
             _ = counter.bump()
             return cliText
